@@ -1,0 +1,31 @@
+{
+    "name": "Racket Development",
+    "build": {
+        "dockerfile": "Dockerfile",
+        "context": ".."
+    },
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "evzen-wybitul.magic-racket"
+            ],
+            "settings": {
+                "files.associations": {
+                    "*.rkt": "racket"
+                },
+                "editor.formatOnSave": false,
+                "editor.tabSize": 2,
+                "editor.insertSpaces": true,
+                "editor.bracketPairColorization.enabled": true,
+                "editor.guides.bracketPairs": true,
+                "terminal.integrated.defaultProfile.linux": "bash",
+                "files.trimTrailingWhitespace": true,
+                "[racket]": {
+                    "editor.autoIndent": "full"
+                }
+            }
+        }
+    },
+    "remoteUser": "racketuser",
+    "postCreateCommand": "racket --version"
+}

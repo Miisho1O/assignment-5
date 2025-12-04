@@ -1,0 +1,52 @@
+name: Autograding Tests
+'on':
+- push
+- repository_dispatch
+permissions:
+  checks: write
+  actions: read
+  contents: read
+jobs:
+  run-autograding-tests:
+    runs-on: ubuntu-latest
+    if: github.actor != 'github-classroom[bot]'
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    
+    - name: Setup Racket
+      uses: Bogdanp/setup-racket@v1.14
+      with:
+        architecture: 'x64'
+        distribution: 'full'
+        variant: 'CS'
+        version: '8.18'
+
+    - name: Cache Racket packages
+      uses: actions/cache@v4
+      with:
+        path: |
+          ~/.local/share/racket
+          ~/.racket
+        key: ${{ runner.os }}-racket-8.18-${{ hashFiles('**/*.rkt') }}
+        restore-keys: |
+          ${{ runner.os }}-racket-8.18-
+
+    - name: Verify Racket installation
+      run: racket --version
+
+    - name: Assignment 5 tests
+      id: assignment-5-tests
+      uses: classroom-resources/autograding-command-grader@v1
+      with:
+        test-name: Assignment 5 tests
+        setup-command: echo "Racket environment ready"
+        command: raco test assignment-5-tests.rkt
+        timeout: 5
+    
+    - name: Autograding Reporter
+      uses: classroom-resources/autograding-grading-reporter@v1
+      env:
+        ASSIGNMENT-5-TESTS_RESULTS: "${{steps.assignment-5-tests.outputs.result}}"
+      with:
+        runners: assignment-5-tests
